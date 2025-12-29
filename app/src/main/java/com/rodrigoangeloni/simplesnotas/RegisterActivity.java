@@ -8,27 +8,65 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.app.AlertDialog;
+import android.content.DialogInterface;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.biometric.BiometricManager;
+import androidx.lifecycle.ViewModelProvider;
 
 public class RegisterActivity extends AppCompatActivity {
 
     private static final String PREFS_NAME = "SimplesNotasPrefs";
     private static final String KEY_USER_ID = "logged_in_user_id";
+    private static final String KEY_BIOMETRIC_ENABLED = "biometric_enabled";
+    private static final String KEY_BIOMETRIC_USER_ID = "biometric_user_id";
 
-    private DatabaseHelper dbHelper;
+    private UserViewModel viewModel;
+    private String pendingUsername;
+    private String pendingPassword;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_register);
 
-        dbHelper = new DatabaseHelper(this);
+        viewModel = new ViewModelProvider(this).get(UserViewModel.class);
 
         EditText etUsername = findViewById(R.id.et_username);
         EditText etPassword = findViewById(R.id.et_password);
         Button btnCreateAccount = findViewById(R.id.btn_create_account);
         TextView tvLoginLink = findViewById(R.id.tv_login_link);
+
+        viewModel.getUserExistsLiveData().observe(this, exists -> {
+            if (exists) {
+                Toast.makeText(RegisterActivity.this, "El nombre de usuario ya está en uso", Toast.LENGTH_SHORT).show();
+            } else {
+                viewModel.register(pendingUsername, pendingPassword);
+            }
+        });
+
+        viewModel.getRegisterResultLiveData().observe(this, success -> {
+            if (success) {
+                viewModel.login(pendingUsername, pendingPassword);
+            } else {
+                Toast.makeText(RegisterActivity.this, "Error al crear la cuenta", Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        viewModel.getLoginResultLiveData().observe(this, userId -> {
+            if (userId != -1) {
+                // Save to SharedPreferences
+                SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+                SharedPreferences.Editor editor = prefs.edit();
+                editor.putInt(KEY_USER_ID, userId);
+                editor.apply();
+
+                askForBiometrics(userId);
+            } else {
+                Toast.makeText(RegisterActivity.this, "Error al iniciar sesión", Toast.LENGTH_SHORT).show();
+            }
+        });
 
         btnCreateAccount.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -46,32 +84,9 @@ public class RegisterActivity extends AppCompatActivity {
                     return;
                 }
 
-                if (dbHelper.userExists(username)) {
-                    Toast.makeText(RegisterActivity.this, "El nombre de usuario ya está en uso", Toast.LENGTH_SHORT).show();
-                    return;
-                }
-
-                boolean success = dbHelper.registerUser(username, password);
-                if (success) {
-                    // Get the user ID
-                    int userId = dbHelper.loginUser(username, password);
-                    if (userId != -1) {
-                        // Save to SharedPreferences
-                        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-                        SharedPreferences.Editor editor = prefs.edit();
-                        editor.putInt(KEY_USER_ID, userId);
-                        editor.apply();
-
-                        // Start NotesListActivity
-                        Intent intent = new Intent(RegisterActivity.this, NotesListActivity.class);
-                        startActivity(intent);
-                        finish();
-                    } else {
-                        Toast.makeText(RegisterActivity.this, "Error al iniciar sesión", Toast.LENGTH_SHORT).show();
-                    }
-                } else {
-                    Toast.makeText(RegisterActivity.this, "Error al crear la cuenta", Toast.LENGTH_SHORT).show();
-                }
+                pendingUsername = username;
+                pendingPassword = password;
+                viewModel.checkUserExists(username);
             }
         });
 
@@ -82,5 +97,48 @@ public class RegisterActivity extends AppCompatActivity {
                 startActivity(intent);
             }
         });
+    }
+
+    private void askForBiometrics(int userId) {
+        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
+        boolean biometricEnabled = prefs.getBoolean(KEY_BIOMETRIC_ENABLED, false);
+
+        if (biometricEnabled) {
+            proceedToMain();
+            return;
+        }
+
+        BiometricManager biometricManager = BiometricManager.from(this);
+        if (biometricManager.canAuthenticate(BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.BIOMETRIC_WEAK) == BiometricManager.BIOMETRIC_SUCCESS) {
+            new AlertDialog.Builder(this)
+                    .setTitle("Habilitar biometría")
+                    .setMessage("¿Quieres habilitar el inicio de sesión con huella o rostro para la próxima vez?")
+                    .setPositiveButton("Sí", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            SharedPreferences.Editor editor = prefs.edit();
+                            editor.putBoolean(KEY_BIOMETRIC_ENABLED, true);
+                            editor.putInt(KEY_BIOMETRIC_USER_ID, userId);
+                            editor.apply();
+                            proceedToMain();
+                        }
+                    })
+                    .setNegativeButton("No", new DialogInterface.OnClickListener() {
+                        @Override
+                        public void onClick(DialogInterface dialog, int which) {
+                            proceedToMain();
+                        }
+                    })
+                    .setCancelable(false)
+                    .show();
+        } else {
+            proceedToMain();
+        }
+    }
+
+    private void proceedToMain() {
+        Intent intent = new Intent(RegisterActivity.this, NotesListActivity.class);
+        startActivity(intent);
+        finish();
     }
 }

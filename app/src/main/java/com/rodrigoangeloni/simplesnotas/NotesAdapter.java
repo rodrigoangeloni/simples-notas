@@ -13,11 +13,11 @@ import java.util.List;
 
 public class NotesAdapter extends RecyclerView.Adapter<NotesAdapter.NoteViewHolder> {
 
-    private List<DatabaseHelper.Nota> notes;
+    private List<Nota> notes;
     private Context context;
     private OnNoteClickListener listener;
 
-    public NotesAdapter(List<DatabaseHelper.Nota> notes, Context context, OnNoteClickListener listener) {
+    public NotesAdapter(List<Nota> notes, Context context, OnNoteClickListener listener) {
         this.notes = notes;
         this.context = context;
         this.listener = listener;
@@ -32,7 +32,7 @@ public class NotesAdapter extends RecyclerView.Adapter<NotesAdapter.NoteViewHold
 
     @Override
     public void onBindViewHolder(@NonNull NoteViewHolder holder, int position) {
-        DatabaseHelper.Nota note = notes.get(position);
+        Nota note = notes.get(position);
         holder.tvTitle.setText(note.getTitulo());
         holder.tvDate.setText(note.getFechaModificacion());
 
@@ -49,6 +49,11 @@ public class NotesAdapter extends RecyclerView.Adapter<NotesAdapter.NoteViewHold
     @Override
     public int getItemCount() {
         return notes.size();
+    }
+
+    public void setNotes(List<Nota> notes) {
+        this.notes = notes;
+        notifyDataSetChanged();
     }
 
     public static class NoteViewHolder extends RecyclerView.ViewHolder {

@@ -10,8 +10,11 @@ import android.util.Base64;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
+import java.util.Locale;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
@@ -128,7 +131,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         ContentValues values = new ContentValues();
         values.put(COLUMN_TITULO, titulo);
         values.put(COLUMN_CONTENIDO, contenido);
-        values.put(COLUMN_FECHA_MODIFICACION, "CURRENT_TIMESTAMP");
+
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
+        values.put(COLUMN_FECHA_MODIFICACION, sdf.format(new Date()));
 
         int result = db.update(TABLE_NOTAS, values, COLUMN_ID_NOTA + "=?", new String[]{String.valueOf(idNota)});
         db.close();
@@ -213,25 +218,5 @@ public class DatabaseHelper extends SQLiteOpenHelper {
             e.printStackTrace();
             return null;
         }
-    }
-
-    // Clase Nota para representar una nota
-    public static class Nota {
-        private int id;
-        private String titulo;
-        private String contenido;
-        private String fechaModificacion;
-
-        public Nota(int id, String titulo, String contenido, String fechaModificacion) {
-            this.id = id;
-            this.titulo = titulo;
-            this.contenido = contenido;
-            this.fechaModificacion = fechaModificacion;
-        }
-
-        public int getId() { return id; }
-        public String getTitulo() { return titulo; }
-        public String getContenido() { return contenido; }
-        public String getFechaModificacion() { return fechaModificacion; }
     }
 }

@@ -7,11 +7,13 @@ import android.view.View;
 import android.widget.Button;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 
+import java.util.ArrayList;
 import java.util.List;
 
 public class NotesListActivity extends AppCompatActivity implements NotesAdapter.OnNoteClickListener {
@@ -19,10 +21,9 @@ public class NotesListActivity extends AppCompatActivity implements NotesAdapter
     private static final String PREFS_NAME = "SimplesNotasPrefs";
     private static final String KEY_USER_ID = "logged_in_user_id";
 
-    private DatabaseHelper dbHelper;
+    private NotesViewModel viewModel;
     private RecyclerView recyclerView;
     private NotesAdapter adapter;
-    private List<DatabaseHelper.Nota> notes;
     private int userId;
 
     @Override
@@ -41,10 +42,16 @@ public class NotesListActivity extends AppCompatActivity implements NotesAdapter
             return;
         }
 
-        dbHelper = new DatabaseHelper(this);
+        viewModel = new ViewModelProvider(this).get(NotesViewModel.class);
 
         recyclerView = findViewById(R.id.recycler_notes);
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
+        adapter = new NotesAdapter(new ArrayList<>(), this, this);
+        recyclerView.setAdapter(adapter);
+
+        viewModel.getNotasLiveData().observe(this, notes -> {
+            adapter.setNotes(notes);
+        });
 
         Button btnLogout = findViewById(R.id.btn_logout);
         FloatingActionButton fabAddNote = findViewById(R.id.fab_add_note);
@@ -72,20 +79,12 @@ public class NotesListActivity extends AppCompatActivity implements NotesAdapter
                 startActivity(intent);
             }
         });
-
-        loadNotes();
     }
 
     @Override
     protected void onResume() {
         super.onResume();
-        loadNotes(); // Reload notes after editing
-    }
-
-    private void loadNotes() {
-        notes = dbHelper.getNotasByUsuario(userId);
-        adapter = new NotesAdapter(notes, this, this);
-        recyclerView.setAdapter(adapter);
+        viewModel.loadNotas(userId);
     }
 
     @Override

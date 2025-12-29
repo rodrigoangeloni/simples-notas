@@ -8,15 +8,17 @@ import android.widget.EditText;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.lifecycle.ViewModelProvider;
 
 public class NoteEditActivity extends AppCompatActivity {
 
     private static final String PREFS_NAME = "SimplesNotasPrefs";
     private static final String KEY_USER_ID = "logged_in_user_id";
 
-    private DatabaseHelper dbHelper;
+    private NotesViewModel viewModel;
     private int userId;
     private int noteId = -1;
+    private boolean isDeleteOperation = false;
 
     private EditText etTitle, etContent;
 
@@ -33,27 +35,45 @@ public class NoteEditActivity extends AppCompatActivity {
             return;
         }
 
-        dbHelper = new DatabaseHelper(this);
+        viewModel = new ViewModelProvider(this).get(NotesViewModel.class);
 
         etTitle = findViewById(R.id.et_title);
         etContent = findViewById(R.id.et_content);
         Button btnSave = findViewById(R.id.btn_save);
         Button btnBack = findViewById(R.id.btn_back);
+        Button btnDelete = findViewById(R.id.btn_delete);
 
         noteId = getIntent().getIntExtra("note_id", -1);
 
         if (noteId != -1) {
             // Load existing note
-            DatabaseHelper.Nota nota = dbHelper.getNotaById(noteId);
+            viewModel.loadNotaById(noteId);
+            btnDelete.setVisibility(View.VISIBLE);
+        }
+
+        viewModel.getSingleNotaLiveData().observe(this, nota -> {
             if (nota != null) {
                 etTitle.setText(nota.getTitulo());
                 etContent.setText(nota.getContenido());
             }
-        }
+        });
+
+        viewModel.getOperationResultLiveData().observe(this, success -> {
+            if (success) {
+                String message = isDeleteOperation ? "Nota eliminada" : "Nota guardada";
+                Toast.makeText(NoteEditActivity.this, message, Toast.LENGTH_SHORT).show();
+                finish();
+            } else {
+                String message = isDeleteOperation ? "Error al eliminar la nota" : "Error al guardar la nota";
+                Toast.makeText(NoteEditActivity.this, message, Toast.LENGTH_SHORT).show();
+                isDeleteOperation = false;
+            }
+        });
 
         btnSave.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
+                isDeleteOperation = false;
                 String title = etTitle.getText().toString().trim();
                 String content = etContent.getText().toString().trim();
 
@@ -62,21 +82,28 @@ public class NoteEditActivity extends AppCompatActivity {
                     return;
                 }
 
-                boolean success;
                 if (noteId == -1) {
                     // New note
-                    success = dbHelper.insertNota(userId, title, content);
+                    viewModel.addNota(userId, title, content);
                 } else {
                     // Update note
-                    success = dbHelper.updateNota(noteId, title, content);
+                    viewModel.updateNota(noteId, title, content, userId);
                 }
+            }
+        });
 
-                if (success) {
-                    Toast.makeText(NoteEditActivity.this, "Nota guardada", Toast.LENGTH_SHORT).show();
-                    finish();
-                } else {
-                    Toast.makeText(NoteEditActivity.this, "Error al guardar la nota", Toast.LENGTH_SHORT).show();
-                }
+        btnDelete.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                new androidx.appcompat.app.AlertDialog.Builder(NoteEditActivity.this)
+                        .setTitle("Eliminar nota")
+                        .setMessage("¿Estás seguro de que quieres eliminar esta nota?")
+                        .setPositiveButton("Sí", (dialog, which) -> {
+                            isDeleteOperation = true;
+                            viewModel.deleteNota(noteId, userId);
+                        })
+                        .setNegativeButton("No", null)
+                        .show();
             }
         });
 
