@@ -21,11 +21,6 @@ import java.util.concurrent.Executor;
 
 public class LoginActivity extends BaseActivity {
 
-    private static final String PREFS_NAME = "SimplesNotasPrefs";
-    private static final String KEY_USER_ID = "logged_in_user_id";
-    private static final String KEY_BIOMETRIC_ENABLED = "biometric_enabled";
-    private static final String KEY_BIOMETRIC_USER_ID = "biometric_user_id";
-
     private UserViewModel viewModel;
 
     @Override
@@ -44,11 +39,7 @@ public class LoginActivity extends BaseActivity {
 
         viewModel.getLoginResultLiveData().observe(this, userId -> {
             if (userId != -1) {
-                // Save to SharedPreferences
-                SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-                SharedPreferences.Editor editor = prefs.edit();
-                editor.putInt(KEY_USER_ID, userId);
-                editor.apply();
+                SessionManager.setLoggedInUserId(this, userId);
 
                 askForBiometrics(userId);
             } else {
@@ -81,9 +72,9 @@ public class LoginActivity extends BaseActivity {
     }
 
     private void checkBiometricLogin() {
-        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        boolean biometricEnabled = prefs.getBoolean(KEY_BIOMETRIC_ENABLED, false);
-        int biometricUserId = prefs.getInt(KEY_BIOMETRIC_USER_ID, -1);
+        SharedPreferences prefs = getSharedPreferences(SessionManager.PREFS_NAME, MODE_PRIVATE);
+        boolean biometricEnabled = prefs.getBoolean(SessionManager.KEY_BIOMETRIC_ENABLED, false);
+        int biometricUserId = prefs.getInt(SessionManager.KEY_BIOMETRIC_USER_ID, -1);
 
         if (biometricEnabled && biometricUserId != -1) {
             Executor executor = ContextCompat.getMainExecutor(this);
@@ -101,9 +92,7 @@ public class LoginActivity extends BaseActivity {
                         @NonNull BiometricPrompt.AuthenticationResult result) {
                     super.onAuthenticationSucceeded(result);
                     // Login successful
-                    SharedPreferences.Editor editor = prefs.edit();
-                    editor.putInt(KEY_USER_ID, biometricUserId);
-                    editor.apply();
+                    SessionManager.setLoggedInUserId(LoginActivity.this, biometricUserId);
                     proceedToMain();
                 }
 
@@ -127,8 +116,8 @@ public class LoginActivity extends BaseActivity {
     }
 
     private void askForBiometrics(int userId) {
-        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        boolean biometricEnabled = prefs.getBoolean(KEY_BIOMETRIC_ENABLED, false);
+        SharedPreferences prefs = getSharedPreferences(SessionManager.PREFS_NAME, MODE_PRIVATE);
+        boolean biometricEnabled = prefs.getBoolean(SessionManager.KEY_BIOMETRIC_ENABLED, false);
 
         if (biometricEnabled) {
             proceedToMain();
@@ -144,8 +133,8 @@ public class LoginActivity extends BaseActivity {
                         @Override
                         public void onClick(DialogInterface dialog, int which) {
                             SharedPreferences.Editor editor = prefs.edit();
-                            editor.putBoolean(KEY_BIOMETRIC_ENABLED, true);
-                            editor.putInt(KEY_BIOMETRIC_USER_ID, userId);
+                            editor.putBoolean(SessionManager.KEY_BIOMETRIC_ENABLED, true);
+                            editor.putInt(SessionManager.KEY_BIOMETRIC_USER_ID, userId);
                             editor.apply();
                             proceedToMain();
                         }

@@ -1,7 +1,6 @@
 package com.rodrigoangeloni.simplesnotas;
 
 import android.content.Intent;
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -17,9 +16,6 @@ import java.util.List;
 
 public class NotesListActivity extends BaseActivity implements NotesAdapter.OnNoteClickListener {
 
-    private static final String PREFS_NAME = "SimplesNotasPrefs";
-    private static final String KEY_USER_ID = "logged_in_user_id";
-
     private NotesViewModel viewModel;
     private RecyclerView recyclerView;
     private NotesAdapter adapter;
@@ -30,8 +26,7 @@ public class NotesListActivity extends BaseActivity implements NotesAdapter.OnNo
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_notes_list);
 
-        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        userId = prefs.getInt(KEY_USER_ID, -1);
+        userId = SessionManager.getLoggedInUserId(this);
 
         if (userId == -1) {
             // Not logged in, redirect to welcome
@@ -59,9 +54,7 @@ public class NotesListActivity extends BaseActivity implements NotesAdapter.OnNo
             @Override
             public void onClick(View v) {
                 // Clear session
-                SharedPreferences.Editor editor = prefs.edit();
-                editor.remove(KEY_USER_ID);
-                editor.apply();
+                SessionManager.clearSession(NotesListActivity.this);
 
                 // Go to welcome
                 Intent intent = new Intent(NotesListActivity.this, WelcomeActivity.class);

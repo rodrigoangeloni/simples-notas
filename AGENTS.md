@@ -1,0 +1,24 @@
+# AGENTS.md
+
+## Project
+Single-module Android app (`:app`) in pure Java (no Kotlin): offline local notes with local users and optional biometric login.
+Package `com.rodrigoangeloni.simplesnotas`. `minSdk 28`, `compileSdk`/`targetSdk 36`, Java 11, AGP 8.13.2, Gradle 8.13.
+UI is XML layouts + `findViewById` (no Compose, ViewBinding, Room, or DI). App entry point is `MainActivity`, which routes to `WelcomeActivity` or `NotesListActivity` based on saved session.
+
+## Commands
+Use the Gradle wrapper from repo root (`./gradlew`; on Windows `gradlew.bat`):
+- Build debug APK: `./gradlew assembleDebug`
+- Unit tests: `./gradlew testDebugUnitTest`
+- Instrumented tests (needs device/emulator): `./gradlew connectedDebugAndroidTest`
+
+No `local.properties` is committed; Gradle needs the Android SDK via `ANDROID_HOME`/Android Studio. There is no CI, lint/format config, or real test suite — `app/src/test` and `app/src/androidTest` only contain generated example tests. Version catalog is `gradle/libs.versions.toml`.
+
+## Architecture and gotchas
+- MVVM without frameworks: Activities → `*ViewModel` (`AndroidViewModel` + `MutableLiveData`) → `NotesRepository`/`UserRepository` → `DatabaseHelper`.
+- Repositories run each DB call on a single-thread `ExecutorService` and post callbacks to the main thread; ViewModels then call `LiveData.setValue`. Keep DB access inside repositories/background executor, never on the UI thread.
+- Persistence is raw SQLite (`SimplesNotas.db`, version 1) in `DatabaseHelper`, with tables `Usuarios` and `Notas`. `onUpgrade` drops both tables — bumping `DATABASE_VERSION` wipes all data; add explicit migrations if data must survive.
+- User isolation: `Notas.id_usuario` references the logged-in user; `NotesListActivity`/`NoteEditActivity` read the current user ID from prefs.
+- Session data lives in SharedPreferences `SimplesNotasPrefs`; keys and timeout logic live in `SessionManager`. The session expires after 5 minutes in background (`SimplesNotasApp` records background time; `BaseActivity` redirects to `WelcomeActivity` on timeout) and is cleared on a fresh launcher start (`MainActivity`). All UI activities except `MainActivity` must extend `BaseActivity` to enforce the timeout. `SessionManager.clearSession` removes only session keys and preserves biometric prefs (`biometric_enabled`, `biometric_user_id`).
+- Passwords are stored as salted SHA-256 (Base64) in `Usuarios` (`contrasena`, `salt`). Changing the hash format requires handling existing accounts.
+- `NoteEditActivity` expects intent extra `"note_id"` (`-1` means create a new note).
+- All user-facing text is Spanish and mostly hardcoded in layouts/Java (`strings.xml` only has `app_name`). Keep new UI copy in Spanish.

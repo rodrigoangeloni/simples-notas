@@ -1,6 +1,5 @@
 package com.rodrigoangeloni.simplesnotas;
 
-import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -10,9 +9,6 @@ import android.widget.Toast;
 import androidx.lifecycle.ViewModelProvider;
 
 public class NoteEditActivity extends BaseActivity {
-
-    private static final String PREFS_NAME = "SimplesNotasPrefs";
-    private static final String KEY_USER_ID = "logged_in_user_id";
 
     private NotesViewModel viewModel;
     private int userId;
@@ -26,8 +22,7 @@ public class NoteEditActivity extends BaseActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_note_edit);
 
-        SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
-        userId = prefs.getInt(KEY_USER_ID, -1);
+        userId = SessionManager.getLoggedInUserId(this);
 
         if (userId == -1) {
             finish();
