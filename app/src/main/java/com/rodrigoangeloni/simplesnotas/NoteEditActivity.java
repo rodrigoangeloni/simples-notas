@@ -7,10 +7,9 @@ import android.widget.Button;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.lifecycle.ViewModelProvider;
 
-public class NoteEditActivity extends AppCompatActivity {
+public class NoteEditActivity extends BaseActivity {
 
     private static final String PREFS_NAME = "SimplesNotasPrefs";
     private static final String KEY_USER_ID = "logged_in_user_id";

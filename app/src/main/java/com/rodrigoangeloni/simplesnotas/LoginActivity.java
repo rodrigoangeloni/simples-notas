@@ -12,7 +12,6 @@ import android.app.AlertDialog;
 import android.content.DialogInterface;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
 import androidx.core.content.ContextCompat;
@@ -20,7 +19,7 @@ import androidx.lifecycle.ViewModelProvider;
 
 import java.util.concurrent.Executor;
 
-public class LoginActivity extends AppCompatActivity {
+public class LoginActivity extends BaseActivity {
 
     private static final String PREFS_NAME = "SimplesNotasPrefs";
     private static final String KEY_USER_ID = "logged_in_user_id";
