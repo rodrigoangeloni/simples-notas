@@ -3,6 +3,26 @@
 Todos los cambios notables de este proyecto se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [2.2] - 2026-12-19
+
+### Added
+- Firma de release estable con un keystore propio configurado mediante `keystore.properties` (fuera de Git).
+- Guía de firma en `docs/releases/signing.md`.
+
+### Changed
+- Versión actualizada a `2.2` (`versionCode 4`).
+- El APK publicado pasa a ser un build `release` firmado con el keystore de release en lugar del APK de depuración.
+
+### Fixed
+- Se establece una firma consistente para futuras actualizaciones sin conflictos de paquete.
+
+### Security
+- La firma ya no depende del certificado de depuración autogenerado por Android Gradle Plugin.
+- El keystore y sus contraseñas quedan fuera del repositorio y deben respaldarse.
+
+### Notas de actualización
+- Cambio de firma incompatible con `v2.0` (keystore perdido) y `v2.1` (firmado con debug): si tienes alguna instalada, desinstálala una única vez antes de instalar `v2.2`. Las actualizaciones posteriores firmadas con la misma clave conservarán los datos.
+
 ## [2.1] - 2026-12-19
 
 ### Added
@@ -28,5 +48,6 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 - Primera release publicada en GitHub (`v2.0`), marcada como pre-release, con el APK `SimplesNotas-v2.0.apk`.
 
+[2.2]: https://github.com/rodrigoangeloni/simples-notas/releases/tag/v2.2
 [2.1]: https://github.com/rodrigoangeloni/simples-notas/releases/tag/v2.1
 [2.0]: https://github.com/rodrigoangeloni/simples-notas/releases/tag/v2.0
