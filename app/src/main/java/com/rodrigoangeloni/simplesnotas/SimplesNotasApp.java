@@ -5,7 +5,7 @@ import android.app.Application;
 import android.os.Bundle;
 
 public class SimplesNotasApp extends Application implements Application.ActivityLifecycleCallbacks {
-    private int startedActivities = 0;
+    private final ForegroundTracker foregroundTracker = new ForegroundTracker();
 
     @Override
     public void onCreate() {
@@ -15,13 +15,12 @@ public class SimplesNotasApp extends Application implements Application.Activity
 
     @Override
     public void onActivityStarted(Activity activity) {
-        startedActivities++;
+        foregroundTracker.onActivityStarted();
     }
 
     @Override
     public void onActivityStopped(Activity activity) {
-        startedActivities--;
-        if (startedActivities == 0) {
+        if (foregroundTracker.onActivityStopped()) {
             SessionManager.onAppBackgrounded(this);
         }
     }
