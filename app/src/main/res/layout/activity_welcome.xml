@@ -25,24 +25,41 @@
             android:id="@+id/slogan"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Tus ideas, siempre a mano, sin complicaciones."
+            android:text="Guarda tus notas, contraseñas y PIN. Thony, tu gato persa, los cuidará por ti."
             android:textSize="18sp"
             android:textColor="@android:color/black"
             android:gravity="center"
-            android:layout_marginBottom="48dp" />
-
-        <Button
-            android:id="@+id/btn_register"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:text="Registrarse"
-            android:layout_marginBottom="16dp" />
+            android:layout_marginBottom="40dp" />
 
         <Button
             android:id="@+id/btn_login"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Iniciar Sesión" />
+            android:text="Iniciar Sesión"
+            android:layout_marginBottom="16dp" />
+
+        <Button
+            android:id="@+id/btn_register"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Registrarse" />
+
+        <TextView
+            android:id="@+id/link_releases"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="20dp"
+            android:minHeight="48dp"
+            android:gravity="center"
+            android:paddingLeft="12dp"
+            android:paddingRight="12dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:background="?attr/selectableItemBackground"
+            android:text="Ver nuevas versiones en GitHub"
+            android:textSize="14sp"
+            android:fontFamily="sans-serif-medium"
+            android:textColor="#6750A4" />
 
     </LinearLayout>
 
