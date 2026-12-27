@@ -3,39 +3,47 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Simples Notas — Notas privadas para Android</title>
+  <title>Simples Notas — Tus notas, solo tuyas</title>
   <meta name="description" content="Simples Notas: app Android de notas simple, privada y sin internet. Tus notas cifradas con AES-256 en tu propio teléfono. Descargá el último APK gratis.">
-  <meta property="og:title" content="Simples Notas — Notas privadas para Android">
-  <meta property="og:description" content="Tus notas, simples y privadas. Sin internet, sin anuncios y sin complicaciones. Descargá el último APK.">
+  <meta property="og:title" content="Simples Notas — Tus notas, solo tuyas">
+  <meta property="og:description" content="Notas personales, cifradas y sin internet. Simple, privada y sin anuncios. Descargá el último APK.">
   <meta property="og:type" content="website">
-  <meta name="theme-color" content="#6d4aff">
+  <meta name="theme-color" content="#f3eee4">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=IBM+Plex+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add('js');</script>
   <style>
     :root {
-      --bg: #f6f4ff;
-      --bg-accent: #ece7ff;
-      --card: #ffffff;
-      --text: #1f1a33;
-      --muted: #645d7a;
-      --border: #e3ddf5;
-      --accent: #6d4aff;
-      --accent-dark: #5433e0;
-      --accent-soft: #efeaff;
-      --shadow: 0 10px 30px rgba(45, 20, 110, 0.10);
-      --radius: 18px;
+      --paper: #f3eee4;
+      --paper-soft: #ece5d7;
+      --card: #faf7f0;
+      --ink: #16130e;
+      --muted: #6b6357;
+      --line: rgba(22, 19, 14, 0.15);
+      --line-strong: rgba(22, 19, 14, 0.35);
+      --accent: #b3400a;
+      --accent-ink: #fff8ef;
+      --frame: #16130e;
+      --shadow: rgba(46, 29, 10, 0.16);
+      --max: 1080px;
+      --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     }
 
     @media (prefers-color-scheme: dark) {
       :root {
-        --bg: #12101b;
-        --bg-accent: #1b1730;
-        --card: #1d1a2b;
-        --text: #f2efff;
-        --muted: #b4accb;
-        --border: #302a47;
-        --accent: #9b83ff;
-        --accent-dark: #b5a3ff;
-        --accent-soft: #27213d;
-        --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        --paper: #13110d;
+        --paper-soft: #1b1813;
+        --card: #1e1b15;
+        --ink: #f3eee4;
+        --muted: #a89f8d;
+        --line: rgba(243, 238, 228, 0.15);
+        --line-strong: rgba(243, 238, 228, 0.35);
+        --accent: #f0964b;
+        --accent-ink: #17130d;
+        --frame: #2b261d;
+        --shadow: rgba(0, 0, 0, 0.5);
       }
     }
 
@@ -45,359 +53,940 @@
 
     body {
       margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-      background: radial-gradient(circle at top, var(--bg-accent), var(--bg) 55%);
-      color: var(--text);
-      line-height: 1.6;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: "DM Sans", "Segoe UI", sans-serif;
+      font-size: 16px;
+      line-height: 1.55;
       -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
     }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none;
+      opacity: 0.05;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    ::selection { background: var(--accent); color: var(--accent-ink); }
 
     a { color: inherit; }
 
-    .wrap {
-      max-width: 960px;
-      margin: 0 auto;
-      padding: 0 20px;
+    img { max-width: 100%; }
+
+    .shell {
+      width: min(100% - 40px, var(--max));
+      margin-inline: auto;
     }
 
-    header.hero {
-      text-align: center;
-      padding: 64px 0 36px;
+    .mono {
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
     }
 
-    .app-icon {
-      width: 84px;
-      height: 84px;
-      margin: 0 auto 18px;
-      display: grid;
-      place-items: center;
-      font-size: 44px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      box-shadow: var(--shadow);
+    a:focus-visible, button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+      border-radius: 4px;
     }
 
-    .badge {
+    /* ---------- Top bar ---------- */
+
+    .top {
+      position: relative;
+      z-index: 20;
+    }
+
+    .top__inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 24px 0 18px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .brand {
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.55rem;
+      line-height: 1;
+      text-decoration: none;
+      letter-spacing: -0.01em;
+    }
+
+    .brand span { color: var(--accent); }
+
+    .top nav {
+      display: flex;
+      align-items: center;
+      gap: 26px;
+    }
+
+    .top nav a {
+      font-size: 0.9rem;
+      font-weight: 500;
+      text-decoration: none;
+      color: var(--muted);
+      transition: color 0.2s var(--ease);
+    }
+
+    .top nav a:hover { color: var(--ink); }
+
+    .top nav a.top__gh {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      padding: 6px 14px;
-      margin-bottom: 16px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--accent-dark);
-      background: var(--accent-soft);
-      border-radius: 999px;
+      gap: 7px;
+      color: var(--ink);
+    }
+
+    .top__gh svg {
+      width: 15px;
+      height: 15px;
+      transition: transform 0.25s var(--ease);
+    }
+
+    .top__gh:hover svg { transform: translate(2px, -2px); }
+
+    /* ---------- Hero ---------- */
+
+    .hero {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      align-items: center;
+      gap: clamp(32px, 6vw, 76px);
+      padding: clamp(56px, 8vw, 96px) 0 clamp(64px, 9vw, 104px);
+      position: relative;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0 0 24px;
+      color: var(--accent);
+    }
+
+    .eyebrow::before {
+      content: "";
+      width: 28px;
+      height: 1px;
+      background: currentColor;
     }
 
     h1 {
-      margin: 0 auto 14px;
-      max-width: 720px;
-      font-size: clamp(2rem, 5vw, 3.1rem);
-      line-height: 1.12;
-      letter-spacing: -0.03em;
+      margin: 0 0 26px;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(3.4rem, 8vw, 6.4rem);
+      line-height: 0.93;
+      letter-spacing: -0.025em;
     }
 
-    .lead {
-      max-width: 640px;
-      margin: 0 auto 28px;
-      font-size: clamp(1.02rem, 2vw, 1.18rem);
+    h1 em {
+      display: block;
+      color: var(--accent);
+      font-weight: 400;
+    }
+
+    .hero__lead {
+      max-width: 33rem;
+      margin: 0 0 34px;
+      font-size: clamp(1.04rem, 1.5vw, 1.16rem);
       color: var(--muted);
+    }
+
+    .hero__lead strong {
+      color: var(--ink);
+      font-weight: 600;
     }
 
     .actions {
       display: flex;
       flex-wrap: wrap;
-      justify-content: center;
+      align-items: center;
       gap: 12px;
-      margin-bottom: 14px;
     }
 
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 10px;
+      gap: 12px;
       min-height: 54px;
       padding: 0 26px;
-      border-radius: 14px;
-      font-size: 1.02rem;
-      font-weight: 700;
+      border: 1px solid var(--ink);
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 600;
       text-decoration: none;
-      transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+      cursor: pointer;
+      transition: transform 0.22s var(--ease), background 0.22s var(--ease), color 0.22s var(--ease), box-shadow 0.22s var(--ease);
     }
 
-    .btn:hover { transform: translateY(-1px); }
+    .btn svg {
+      width: 17px;
+      height: 17px;
+      flex: none;
+      transition: transform 0.25s var(--ease);
+    }
 
-    .btn-primary {
-      color: #ffffff;
+    .btn--primary {
+      background: var(--ink);
+      color: var(--paper);
+    }
+
+    .btn--primary:hover {
       background: var(--accent);
-      box-shadow: 0 10px 22px rgba(109, 74, 255, 0.32);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px var(--shadow);
     }
 
-    .btn-primary:hover { background: var(--accent-dark); }
+    .btn--primary:hover svg { transform: translateY(2px); }
 
-    .btn-secondary {
-      color: var(--text);
-      background: var(--card);
-      border: 1px solid var(--border);
+    .btn--ghost {
+      background: transparent;
+      color: var(--ink);
+      border-color: var(--line-strong);
     }
 
-    .btn svg { width: 20px; height: 20px; flex: none; }
+    .btn--ghost:hover {
+      border-color: var(--ink);
+      transform: translateY(-2px);
+    }
+
+    .btn--light {
+      background: var(--paper);
+      color: var(--ink);
+      border-color: var(--paper);
+    }
+
+    .btn--light:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-ink);
+      transform: translateY(-2px);
+    }
+
+    .btn--light:hover svg { transform: translateY(2px); }
 
     .release-info {
-      min-height: 24px;
-      font-size: 0.9rem;
+      min-height: 2.8em;
+      max-width: 34rem;
+      margin: 18px 0 0;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.72rem;
+      line-height: 1.5;
+      letter-spacing: 0.02em;
       color: var(--muted);
+      word-break: break-word;
     }
 
     .release-info code {
-      font-size: 0.8rem;
-      word-break: break-all;
+      color: var(--ink);
     }
 
-    main { padding-bottom: 48px; }
+    /* ---------- Hero visual ---------- */
 
-    section { margin-top: 44px; }
-
-    h2 {
-      margin: 0 0 18px;
-      font-size: clamp(1.35rem, 3vw, 1.75rem);
-      letter-spacing: -0.02em;
-      text-align: center;
+    .hero__visual {
+      position: relative;
+      min-height: 520px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
-    .shots {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 18px;
-      max-width: 560px;
-      margin: 0 auto;
+    .shot {
+      margin: 0;
+      width: clamp(210px, 24vw, 270px);
+      border: 7px solid var(--frame);
+      border-radius: 32px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 24px 48px var(--shadow);
+      position: relative;
+      z-index: 2;
     }
 
-    .shots img {
+    .shot img {
       display: block;
       width: 100%;
       height: auto;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
     }
 
-    .features {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 14px;
+    .shot--front {
+      transform: rotate(-3deg);
+      transition: transform 0.5s var(--ease);
     }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
+    .shot--front:hover { transform: rotate(-1deg) translateY(-6px); }
+
+    .shot--back {
+      position: absolute;
+      z-index: 1;
+      right: clamp(-8px, 1vw, 18px);
+      top: 50%;
+      transform: translateY(-52%) rotate(7deg) scale(0.9);
+      opacity: 0.96;
+      transition: transform 0.5s var(--ease);
     }
 
-    .card .emoji {
-      display: block;
-      margin-bottom: 8px;
-      font-size: 1.6rem;
+    .shot--back:hover { transform: translateY(-54%) rotate(5deg) scale(0.91); }
+
+    .seal {
+      position: absolute;
+      z-index: 3;
+      left: clamp(-12px, 0vw, 8px);
+      bottom: 26px;
+      width: 108px;
+      height: 108px;
+      color: var(--accent);
+      background: var(--paper);
+      border-radius: 50%;
+      box-shadow: 0 0 0 8px var(--paper);
     }
 
-    .card h3 {
-      margin: 0 0 6px;
-      font-size: 1.03rem;
+    .seal svg {
+      width: 100%;
+      height: 100%;
+      animation: spin 36s linear infinite;
     }
 
-    .card p {
-      margin: 0;
-      font-size: 0.94rem;
-      color: var(--muted);
-    }
-
-    .steps {
-      max-width: 720px;
-      margin: 0 auto;
-      padding: 0;
-      list-style: none;
-      counter-reset: step;
-      display: grid;
-      gap: 12px;
-    }
-
-    .steps li {
-      counter-increment: step;
-      display: flex;
-      gap: 14px;
-      align-items: flex-start;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px 18px;
-    }
-
-    .steps li::before {
-      content: counter(step);
-      flex: none;
-      width: 28px;
-      height: 28px;
+    .seal__mark {
+      position: absolute;
+      inset: 0;
       display: grid;
       place-items: center;
-      border-radius: 50%;
-      font-size: 0.88rem;
-      font-weight: 700;
-      color: var(--accent-dark);
-      background: var(--accent-soft);
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-size: 1.65rem;
+      color: var(--ink);
     }
 
-    .security {
-      max-width: 760px;
-      margin: 0 auto;
-      text-align: center;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 26px 24px;
-      box-shadow: var(--shadow);
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---------- Ticker ---------- */
+
+    .ticker {
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      overflow: hidden;
+      padding: 13px 0;
+      background: var(--paper-soft);
     }
 
-    .security p {
-      margin: 0 0 10px;
+    .ticker__track {
+      display: flex;
+      width: max-content;
+      animation: ticker 34s linear infinite;
+    }
+
+    .ticker__group {
+      display: flex;
+      align-items: center;
+      gap: 34px;
+      padding-right: 34px;
+      white-space: nowrap;
       color: var(--muted);
-      font-size: 0.96rem;
     }
 
-    .security p:last-child { margin-bottom: 0; }
+    .ticker__group b { font-weight: 500; }
 
-    .security strong { color: var(--text); }
+    .ticker__group span[aria-hidden="true"] { color: var(--accent); }
+
+    @keyframes ticker { to { transform: translateX(-50%); } }
+
+    /* ---------- Sections ---------- */
+
+    section { scroll-margin-top: 20px; }
+
+    .section {
+      padding: clamp(64px, 8vw, 96px) 0;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .section__head {
+      display: grid;
+      grid-template-columns: minmax(140px, 0.32fr) minmax(0, 0.68fr);
+      gap: 24px;
+      align-items: start;
+      margin-bottom: clamp(36px, 5vw, 56px);
+    }
+
+    .section__label {
+      color: var(--accent);
+      padding-top: 9px;
+    }
+
+    h2 {
+      margin: 0;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      font-size: clamp(2.3rem, 4.6vw, 3.7rem);
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+    }
+
+    h2 em { font-style: italic; color: var(--accent); }
+
+    .pillars {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(22px, 4vw, 44px);
+    }
+
+    .pillar {
+      border-top: 1px solid var(--line-strong);
+      padding-top: 18px;
+    }
+
+    .pillar__top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      color: var(--accent);
+    }
+
+    .pillar__top svg {
+      width: 26px;
+      height: 26px;
+      stroke-width: 1.5;
+    }
+
+    .pillar h3 {
+      margin: 0 0 10px;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-weight: 400;
+      font-size: 1.72rem;
+      line-height: 1.1;
+    }
+
+    .pillar p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    /* ---------- Steps ---------- */
+
+    .steps {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(22px, 4vw, 44px);
+    }
+
+    .step__num {
+      display: block;
+      margin-bottom: 16px;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: clamp(2.7rem, 5vw, 4rem);
+      line-height: 1;
+      color: var(--accent);
+    }
+
+    .step h3 {
+      margin: 0 0 8px;
+      font-size: 1.04rem;
+      font-weight: 600;
+    }
+
+    .step p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .note-line {
+      margin: 34px 0 0;
+      padding-top: 18px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+    }
+
+    /* ---------- Security ---------- */
+
+    .security-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.64fr) minmax(0, 0.36fr);
+      gap: clamp(28px, 6vw, 72px);
+      align-items: start;
+    }
+
+    .security-list {
+      margin: 0;
+      display: grid;
+      gap: 22px;
+    }
+
+    .security-list div {
+      padding-bottom: 22px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .security-list div:last-child {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .security-list dt {
+      margin-bottom: 5px;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-size: 1.42rem;
+      line-height: 1.15;
+    }
+
+    .security-list dd {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .caveat {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 14px 14px 0;
+      padding: 22px;
+    }
+
+    .caveat h3 {
+      margin: 0 0 8px;
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .caveat p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    /* ---------- Final CTA ---------- */
+
+    .final {
+      background: var(--ink);
+      color: var(--paper);
+      padding: clamp(64px, 8vw, 96px) 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .final::after {
+      content: "sn.";
+      position: absolute;
+      right: -0.04em;
+      bottom: -0.42em;
+      font-family: "Instrument Serif", Georgia, serif;
+      font-style: italic;
+      font-size: clamp(12rem, 30vw, 26rem);
+      line-height: 1;
+      color: var(--paper);
+      opacity: 0.05;
+      pointer-events: none;
+    }
+
+    .final__inner {
+      position: relative;
+      z-index: 1;
+    }
+
+    .final .eyebrow { color: var(--accent); }
+
+    .final h2 { max-width: 12ch; margin-bottom: 32px; }
+
+    .final h2 em { color: var(--accent); }
+
+    .final__meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      margin-top: 22px;
+      color: var(--muted);
+      font-family: "IBM Plex Mono", ui-monospace, monospace;
+      font-size: 0.72rem;
+      letter-spacing: 0.04em;
+    }
+
+    .final__meta a {
+      color: var(--paper);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      font-family: "DM Sans", sans-serif;
+      font-size: 0.88rem;
+      letter-spacing: 0;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      .final {
+        background: #080705;
+        border-top: 1px solid var(--line);
+      }
+    }
+
+    /* ---------- Footer ---------- */
 
     footer {
-      text-align: center;
-      padding: 26px 20px 44px;
-      font-size: 0.88rem;
+      padding: 28px 0 40px;
       color: var(--muted);
+      font-size: 0.85rem;
     }
 
-    footer a { color: var(--accent-dark); font-weight: 600; text-decoration: none; }
-    footer a:hover { text-decoration: underline; }
+    .footer__inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
 
-    @media (max-width: 520px) {
-      header.hero { padding-top: 44px; }
-      .actions { flex-direction: column; }
+    .footer__links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+
+    .footer__links a {
+      text-decoration: none;
+      color: var(--muted);
+      border-bottom: 1px solid transparent;
+      transition: color 0.2s var(--ease), border-color 0.2s var(--ease);
+    }
+
+    .footer__links a:hover {
+      color: var(--ink);
+      border-color: var(--ink);
+    }
+
+    /* ---------- Reveal motion ---------- */
+
+    .js .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+      transition-delay: var(--delay, 0s);
+    }
+
+    .js .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .js .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+
+    /* ---------- Responsive ---------- */
+
+    @media (max-width: 860px) {
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: left;
+        gap: 44px;
+        padding-top: 48px;
+      }
+
+      .hero__visual {
+        min-height: 0;
+        padding: 10px 0 26px;
+      }
+
+      .shot { width: clamp(190px, 36vw, 250px); }
+
+      .shot--back {
+        right: clamp(0px, 6vw, 80px);
+      }
+
+      .seal {
+        left: clamp(0px, 4vw, 40px);
+        bottom: -4px;
+        width: 92px;
+        height: 92px;
+      }
+
+      .section__head {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      .section__label { padding-top: 0; }
+
+      .pillars, .steps {
+        grid-template-columns: 1fr;
+        gap: 30px;
+      }
+
+      .security-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 620px) {
+      .top nav a:not(.top__gh) { display: none; }
+      .actions { align-items: stretch; flex-direction: column; }
       .btn { width: 100%; }
+      .hero__visual { justify-content: flex-start; padding-left: 12px; }
+      .shot { width: min(62vw, 240px); }
+      .shot--back { right: -4px; }
+      .seal { left: -4px; }
     }
   </style>
 </head>
 <body>
-  <header class="hero wrap">
-    <div class="app-icon" aria-hidden="true">🐱</div>
-    <div class="badge">Android 9+ · Gratis · Sin anuncios</div>
-    <h1>Tus notas, simples y privadas.</h1>
-    <p class="lead">
-      Simples Notas guarda tus notas personales solo en tu teléfono. Sin cuentas online,
-      sin internet y con tus datos cifrados.
-    </p>
-    <div class="actions">
-      <a class="btn btn-primary" id="download-btn"
-         href="https://github.com/rodrigoangeloni/simples-notas/releases/latest"
-         rel="noopener">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 3v12"></path>
-          <path d="m7 11 5 4 5-4"></path>
-          <path d="M5 21h14"></path>
-        </svg>
-        <span id="download-label">Descargar último APK</span>
-      </a>
-      <a class="btn btn-secondary" href="https://github.com/rodrigoangeloni/simples-notas" rel="noopener">
-        Ver en GitHub
-      </a>
+  <header class="top">
+    <div class="shell top__inner">
+      <a class="brand" href="#top">simples notas<span>.</span></a>
+      <nav aria-label="Principal">
+        <a href="#esencial">Lo esencial</a>
+        <a href="#seguridad">Seguridad</a>
+        <a class="top__gh" href="https://github.com/rodrigoangeloni/simples-notas" rel="noopener">
+          GitHub
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7"></path><path d="M7 7h10v10"></path>
+          </svg>
+        </a>
+      </nav>
     </div>
-    <div class="release-info" id="release-info">Cargando información de la última versión…</div>
   </header>
 
-  <main class="wrap">
-    <section aria-labelledby="capturas-title">
-      <h2 id="capturas-title">Así se ve</h2>
-      <div class="shots">
-        <img src="screenshot/1-menu-inicio.png" alt="Pantalla de inicio de Simples Notas" width="300" height="640" loading="lazy">
-        <img src="screenshot/2-crear-notas.png" alt="Pantalla para crear una nota" width="300" height="640" loading="lazy">
+  <main id="top">
+    <section class="hero shell" aria-label="Presentación">
+      <div class="hero__copy">
+        <p class="eyebrow mono reveal">App Android · Gratis · Sin anuncios</p>
+        <h1 class="reveal" style="--delay:.06s">Tus notas.<em>Solo tuyas.</em></h1>
+        <p class="hero__lead reveal" style="--delay:.12s">
+          <strong>Simples Notas</strong> guarda lo que escribís solo en tu teléfono.
+          Sin cuentas online, sin internet y con tus notas cifradas.
+        </p>
+        <div class="actions reveal" style="--delay:.18s">
+          <a class="btn btn--primary" href="https://github.com/rodrigoangeloni/simples-notas/releases/latest"
+             data-download rel="noopener">
+            <span class="js-download-label">Descargar último APK</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4v12"></path><path d="m7 12 5 5 5-5"></path><path d="M5 20h14"></path>
+            </svg>
+          </a>
+          <a class="btn btn--ghost" href="#esencial">Conocer más</a>
+        </div>
+        <p class="release-info reveal" id="release-info" aria-live="polite" style="--delay:.24s">Cargando última versión…</p>
+      </div>
+
+      <div class="hero__visual reveal" style="--delay:.16s" aria-label="Capturas de la app">
+        <figure class="shot shot--back">
+          <img src="screenshot/2-crear-notas.png" alt="Pantalla para crear una nota en Simples Notas" width="1440" height="3120">
+        </figure>
+        <figure class="shot shot--front">
+          <img src="screenshot/1-menu-inicio.png" alt="Pantalla de inicio de Simples Notas" width="1440" height="3120">
+        </figure>
+        <div class="seal" aria-hidden="true">
+          <svg viewBox="0 0 120 120">
+            <defs>
+              <path id="seal-path" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"></path>
+            </defs>
+            <circle cx="60" cy="60" r="57" fill="none" stroke="currentColor" stroke-width="1"></circle>
+            <text fill="currentColor" font-family="IBM Plex Mono, monospace" font-size="8.6" letter-spacing="2.1">
+              <textPath href="#seal-path">PRIVADO POR DISEÑO · SIN INTERNET · AES-256 · </textPath>
+            </text>
+          </svg>
+          <span class="seal__mark">sn.</span>
+        </div>
       </div>
     </section>
 
-    <section aria-labelledby="caracteristicas-title">
-      <h2 id="caracteristicas-title">Lo más importante</h2>
-      <div class="features">
-        <article class="card">
-          <span class="emoji" aria-hidden="true">🔒</span>
-          <h3>Privadas</h3>
-          <p>Tus notas se guardan cifradas en el teléfono. Si alguien se lleva el teléfono bloqueado, no puede leerlas.</p>
-        </article>
-        <article class="card">
-          <span class="emoji" aria-hidden="true">📴</span>
-          <h3>Funciona sin internet</h3>
-          <p>No hay servidores, cuentas online, publicidad ni rastreadores. Todo queda en tu dispositivo.</p>
-        </article>
-        <article class="card">
-          <span class="emoji" aria-hidden="true">👤</span>
-          <h3>Con contraseña y huella</h3>
-          <p>Entrá con tu contraseña y, si querés, activá huella dactilar o reconocimiento facial.</p>
-        </article>
-        <article class="card">
-          <span class="emoji" aria-hidden="true">⏱️</span>
-          <h3>Se bloquea sola</h3>
-          <p>Si dejás la app en segundo plano, la sesión se cierra automáticamente a los 5 minutos.</p>
-        </article>
-        <article class="card">
-          <span class="emoji" aria-hidden="true">🐱</span>
-          <h3>Simple</h3>
-          <p>Crear, editar y borrar notas con título y contenido, sin distracciones ni funciones de más.</p>
-        </article>
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker__track">
+        <div class="ticker__group mono">
+          <b>Sin internet</b><span>✳</span><b>Cifrado AES-256</b><span>✳</span><b>Sin anuncios</b><span>✳</span><b>Sin cuentas online</b><span>✳</span><b>Datos solo en tu teléfono</b><span>✳</span>
+        </div>
+        <div class="ticker__group mono">
+          <b>Sin internet</b><span>✳</span><b>Cifrado AES-256</b><span>✳</span><b>Sin anuncios</b><span>✳</span><b>Sin cuentas online</b><span>✳</span><b>Datos solo en tu teléfono</b><span>✳</span>
+        </div>
+      </div>
+    </div>
+
+    <section class="section" id="esencial" aria-labelledby="esencial-title">
+      <div class="shell">
+        <div class="section__head reveal">
+          <p class="section__label mono">01 / Lo esencial</p>
+          <h2 id="esencial-title">Menos funciones.<br><em>Más calma.</em></h2>
+        </div>
+
+        <div class="pillars">
+          <article class="pillar reveal">
+            <div class="pillar__top">
+              <span class="mono">Privada</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="4" y="10" width="16" height="11" rx="2"></rect>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+              </svg>
+            </div>
+            <h3>Privada de verdad</h3>
+            <p>Tus notas se guardan cifradas con AES-256 y una clave que vive en tu teléfono. Si te lo roban bloqueado, no hay nada que leer.</p>
+          </article>
+
+          <article class="pillar reveal" style="--delay:.08s">
+            <div class="pillar__top">
+              <span class="mono">Offline</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M3 3l18 18"></path>
+                <path d="M8.5 16.5a5 5 0 0 1 7 0"></path>
+                <path d="M5 13a10 10 0 0 1 4-2.4"></path>
+                <path d="M15 10.6A10 10 0 0 1 19 13"></path>
+                <path d="M2 9.5A15 15 0 0 1 6 7.1"></path>
+                <path d="M18 7.1a15 15 0 0 1 4 2.4"></path>
+                <circle cx="12" cy="20" r=".8" fill="currentColor"></circle>
+              </svg>
+            </div>
+            <h3>Sin internet</h3>
+            <p>No hay cuentas online, servidores, anuncios ni rastreadores. La app ni siquiera pide permiso de conexión.</p>
+          </article>
+
+          <article class="pillar reveal" style="--delay:.16s">
+            <div class="pillar__top">
+              <span class="mono">Simple</span>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="12" cy="13" r="8"></circle>
+                <path d="M12 9v4l2.5 2"></path>
+                <path d="M9 2h6"></path>
+              </svg>
+            </div>
+            <h3>Simple y protegida</h3>
+            <p>Creá, editá y borrá notas en segundos. Entrá con contraseña o huella y la sesión se cierra sola a los 5 minutos.</p>
+          </article>
+        </div>
       </div>
     </section>
 
-    <section aria-labelledby="instalar-title">
-      <h2 id="instalar-title">Instalar en 3 pasos</h2>
-      <ol class="steps">
-        <li>Tocá <strong>“Descargar último APK”</strong> y esperá que se descargue el archivo.</li>
-        <li>Si Android lo pide, permití instalar apps desde fuentes desconocidas.</li>
-        <li>Abrí el APK e instalá. Si ya tenés la v2.2 o superior, tus usuarios y notas se conservan.</li>
-      </ol>
+    <section class="section" id="instalar" aria-labelledby="instalar-title">
+      <div class="shell">
+        <div class="section__head reveal">
+          <p class="section__label mono">02 / Instalar</p>
+          <h2 id="instalar-title">Tres toques<br><em>y listo.</em></h2>
+        </div>
+
+        <div class="steps">
+          <article class="step reveal">
+            <span class="step__num" aria-hidden="true">1</span>
+            <h3>Descargá el APK</h3>
+            <p>Tocá “Descargar último APK” y esperá que se descargue el archivo.</p>
+          </article>
+          <article class="step reveal" style="--delay:.08s">
+            <span class="step__num" aria-hidden="true">2</span>
+            <h3>Permití la instalación</h3>
+            <p>Si Android lo pide, habilitá instalar apps desde fuentes desconocidas.</p>
+          </article>
+          <article class="step reveal" style="--delay:.16s">
+            <span class="step__num" aria-hidden="true">3</span>
+            <h3>Abrí y usá</h3>
+            <p>Instalá el APK y creá tu usuario. Si ya tenías v2.2 o superior, tus datos se conservan.</p>
+          </article>
+        </div>
+
+        <p class="note-line reveal">Android 9 o superior · Gratis · Actualización desde v2.2 conserva usuarios y notas</p>
+      </div>
     </section>
 
-    <section aria-labelledby="seguridad-title">
-      <h2 id="seguridad-title">Seguridad y privacidad</h2>
-      <div class="security">
-        <p><strong>Cifrado de notas:</strong> el título y el contenido se guardan con cifrado AES-256 y una clave propia del teléfono (Android Keystore).</p>
-        <p><strong>Notas anteriores:</strong> las notas de versiones viejas se siguen viendo igual; al editarlas y guardarlas quedan cifradas.</p>
-        <p><strong>Contraseñas:</strong> se guardan con hash SHA-256 y sal aleatoria, nunca en texto legible.</p>
-        <p><strong>Sin conexión:</strong> la app no pide permiso de internet y no envía datos a ningún lado.</p>
-        <p>Si desinstalás la app o cambiás de teléfono, las notas cifradas no se pueden recuperar porque la clave vive en el teléfono.</p>
+    <section class="section" id="seguridad" aria-labelledby="seguridad-title">
+      <div class="shell">
+        <div class="section__head reveal">
+          <p class="section__label mono">03 / Privacidad</p>
+          <h2 id="seguridad-title">Tuyo es <em>tuyo.</em></h2>
+        </div>
+
+        <div class="security-grid">
+          <dl class="security-list reveal">
+            <div>
+              <dt>Cifrado de notas</dt>
+              <dd>El título y el contenido se guardan con AES-256 y una clave propia del teléfono (Android Keystore).</dd>
+            </div>
+            <div>
+              <dt>Notas anteriores</dt>
+              <dd>Las notas de versiones viejas se siguen viendo igual; al editarlas y guardarlas quedan cifradas.</dd>
+            </div>
+            <div>
+              <dt>Contraseñas</dt>
+              <dd>Se guardan con hash SHA-256 y sal aleatoria, nunca en texto legible.</dd>
+            </div>
+            <div>
+              <dt>Sin conexión</dt>
+              <dd>La app no pide permiso de internet y no envía datos a ningún lado.</dd>
+            </div>
+          </dl>
+
+          <aside class="caveat reveal" style="--delay:.1s">
+            <h3>Tené en cuenta</h3>
+            <p>Si desinstalás la app o cambiás de teléfono, las notas cifradas no se pueden recuperar: la clave vive en el teléfono.</p>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <section class="final" aria-labelledby="final-title">
+      <div class="shell final__inner">
+        <p class="eyebrow mono reveal">Última versión · <span id="final-tag">v2.3</span></p>
+        <h2 id="final-title" class="reveal">Escribí algo.<br><em>Guardalo para vos.</em></h2>
+        <div class="actions reveal">
+          <a class="btn btn--light" href="https://github.com/rodrigoangeloni/simples-notas/releases/latest"
+             data-download rel="noopener">
+            <span class="js-download-label">Descargar último APK</span>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 4v12"></path><path d="m7 12 5 5 5-5"></path><path d="M5 20h14"></path>
+            </svg>
+          </a>
+        </div>
+        <p class="final__meta reveal">
+          <span id="final-file">SimplesNotas-v2.3.apk</span>
+          <a href="https://github.com/rodrigoangeloni/simples-notas/releases" rel="noopener">Ver todas las versiones</a>
+        </p>
       </div>
     </section>
   </main>
 
   <footer>
-    <p>Hecho con ❤️ para la privacidad y simplicidad · Simples Notas</p>
-    <p>
-      <a href="https://github.com/rodrigoangeloni/simples-notas" rel="noopener">Código en GitHub</a>
-      ·
-      <a href="https://github.com/rodrigoangeloni/simples-notas/releases" rel="noopener">Todas las versiones</a>
-      ·
-      <a href="https://github.com/rodrigoangeloni/simples-notas#readme" rel="noopener">Documentación</a>
-    </p>
+    <div class="shell footer__inner">
+      <span>Simples Notas · Hecho para la privacidad y la simplicidad</span>
+      <div class="footer__links">
+        <a href="https://github.com/rodrigoangeloni/simples-notas" rel="noopener">GitHub</a>
+        <a href="https://github.com/rodrigoangeloni/simples-notas/releases" rel="noopener">Releases</a>
+        <a href="https://github.com/rodrigoangeloni/simples-notas#readme" rel="noopener">Documentación</a>
+      </div>
+    </div>
   </footer>
 
   <script>
     (function () {
       var REPO = 'rodrigoangeloni/simples-notas';
-      var btn = document.getElementById('download-btn');
-      var label = document.getElementById('download-label');
+      var downloadButtons = document.querySelectorAll('a[data-download]');
+      var labels = document.querySelectorAll('.js-download-label');
       var info = document.getElementById('release-info');
+      var finalTag = document.getElementById('final-tag');
+      var finalFile = document.getElementById('final-file');
 
       function formatSize(bytes) {
-        if (!bytes && bytes !== 0) return '';
+        if (bytes === null || bytes === undefined) return '';
         var mb = bytes / (1024 * 1024);
         return mb.toFixed(1).replace('.', ',') + ' MB';
       }
@@ -405,7 +994,7 @@
       function formatDate(iso) {
         try {
           return new Date(iso).toLocaleDateString('es-AR', {
-            day: 'numeric', month: 'long', year: 'numeric'
+            day: 'numeric', month: 'short', year: 'numeric'
           });
         } catch (e) {
           return '';
@@ -426,27 +1015,54 @@
           });
           if (!apk) throw new Error('Sin APK');
 
-          btn.href = apk.browser_download_url;
-          label.textContent = 'Descargar ' + release.tag_name + ' (' + formatSize(apk.size) + ')';
+          downloadButtons.forEach(function (button) {
+            button.href = apk.browser_download_url;
+          });
+          labels.forEach(function (label) {
+            label.textContent = 'Descargar ' + release.tag_name + ' (' + formatSize(apk.size) + ')';
+          });
+
+          if (finalTag) finalTag.textContent = release.tag_name;
+          if (finalFile) finalFile.textContent = apk.name;
 
           var parts = [];
-          if (release.published_at) parts.push('Publicada el ' + formatDate(release.published_at));
+          if (release.published_at) parts.push(formatDate(release.published_at));
           parts.push(apk.name);
+          parts.push(formatSize(apk.size));
 
           var shaMatch = /SHA-256[^\n]*?`([a-fA-F0-9]{64})`/.exec(release.body || '');
-          if (shaMatch) {
-            parts.push('SHA-256: ');
-            var code = document.createElement('code');
-            code.textContent = shaMatch[1].toLowerCase();
-            info.textContent = parts.join(' · ') + ' ';
-            info.appendChild(code);
-          } else {
-            info.textContent = parts.join(' · ');
+          if (info) {
+            info.textContent = 'Última versión: ' + release.tag_name + ' · ' + parts.join(' · ');
+            if (shaMatch) {
+              var shaLine = document.createElement('span');
+              shaLine.style.display = 'block';
+              shaLine.textContent = 'SHA-256 ';
+              var code = document.createElement('code');
+              code.textContent = shaMatch[1].toLowerCase();
+              shaLine.appendChild(code);
+              info.appendChild(shaLine);
+            }
           }
         })
         .catch(function () {
-          info.textContent = 'Mirá la última versión disponible en GitHub Releases.';
+          if (info) info.textContent = 'Última versión disponible en GitHub Releases.';
         });
+
+      if (!('IntersectionObserver' in window) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.querySelectorAll('.reveal').forEach(function (el) { el.classList.add('is-visible'); });
+        return;
+      }
+
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+      document.querySelectorAll('.reveal').forEach(function (el) { observer.observe(el); });
     })();
   </script>
 </body>
