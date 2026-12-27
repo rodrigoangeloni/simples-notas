@@ -5,16 +5,26 @@ import android.content.Context;
 import android.database.Cursor;
 import android.database.sqlite.SQLiteDatabase;
 import android.database.sqlite.SQLiteOpenHelper;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
 import android.util.Base64;
+import android.util.Log;
 
+import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
 
 public class DatabaseHelper extends SQLiteOpenHelper {
 
@@ -35,6 +45,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
     private static final String COLUMN_CONTENIDO = "contenido";
     private static final String COLUMN_FECHA_MODIFICACION = "fecha_modificacion";
     private static final String COLUMN_ID_USUARIO_FK = "id_usuario";
+
+    private static final String TAG = "DatabaseHelper";
+    private static final String KEYSTORE_PROVIDER = "AndroidKeyStore";
+    private static final String KEY_ALIAS = "simples_notas_notes_key";
+    private static final String ENCRYPTED_PREFIX = "enc:v1:";
+    private static final int IV_LENGTH = 12;
+    private static final int GCM_TAG_LENGTH_BITS = 128;
 
     public DatabaseHelper(Context context) {
         super(context, DATABASE_NAME, null, DATABASE_VERSION);
@@ -114,10 +131,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // Método para insertar una nota
     public boolean insertNota(int idUsuario, String titulo, String contenido) {
+        String encryptedTitulo = encryptText(titulo);
+        String encryptedContenido = encryptText(contenido);
+        if (encryptedTitulo == null || encryptedContenido == null) {
+            return false;
+        }
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
-        values.put(COLUMN_TITULO, titulo);
-        values.put(COLUMN_CONTENIDO, contenido);
+        values.put(COLUMN_TITULO, encryptedTitulo);
+        values.put(COLUMN_CONTENIDO, encryptedContenido);
         values.put(COLUMN_ID_USUARIO_FK, idUsuario);
 
         long result = db.insert(TABLE_NOTAS, null, values);
@@ -127,10 +149,15 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     // Método para actualizar una nota
     public boolean updateNota(int idNota, String titulo, String contenido) {
+        String encryptedTitulo = encryptText(titulo);
+        String encryptedContenido = encryptText(contenido);
+        if (encryptedTitulo == null || encryptedContenido == null) {
+            return false;
+        }
         SQLiteDatabase db = this.getWritableDatabase();
         ContentValues values = new ContentValues();
-        values.put(COLUMN_TITULO, titulo);
-        values.put(COLUMN_CONTENIDO, contenido);
+        values.put(COLUMN_TITULO, encryptedTitulo);
+        values.put(COLUMN_CONTENIDO, encryptedContenido);
 
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.getDefault());
         values.put(COLUMN_FECHA_MODIFICACION, sdf.format(new Date()));
@@ -158,8 +185,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         if (cursor != null && cursor.moveToFirst()) {
             do {
                 int idNota = cursor.getInt(cursor.getColumnIndexOrThrow(COLUMN_ID_NOTA));
-                String titulo = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_TITULO));
-                String contenido = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_CONTENIDO));
+                String titulo = decryptText(cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_TITULO)));
+                String contenido = decryptText(cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_CONTENIDO)));
                 String fecha = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_FECHA_MODIFICACION));
                 notas.add(new Nota(idNota, titulo, contenido, fecha));
             } while (cursor.moveToNext());
@@ -176,8 +203,8 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 new String[]{String.valueOf(idNota)}, null, null, null);
 
         if (cursor != null && cursor.moveToFirst()) {
-            String titulo = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_TITULO));
-            String contenido = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_CONTENIDO));
+            String titulo = decryptText(cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_TITULO)));
+            String contenido = decryptText(cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_CONTENIDO)));
             String fecha = cursor.getString(cursor.getColumnIndexOrThrow(COLUMN_FECHA_MODIFICACION));
             cursor.close();
             db.close();
@@ -197,6 +224,74 @@ public class DatabaseHelper extends SQLiteOpenHelper {
         if (cursor != null) cursor.close();
         db.close();
         return exists;
+    }
+
+    // Cifra un texto con una clave AES/GCM guardada en Android Keystore.
+    // Devuelve null si no se pudo cifrar para que el llamador no guarde texto plano.
+    private String encryptText(String plainText) {
+        if (plainText == null) return null;
+        try {
+            SecretKey key = getOrCreateEncryptionKey();
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            // Android Keystore exige que el IV lo genere el propio Cipher.
+            cipher.init(Cipher.ENCRYPT_MODE, key);
+            byte[] iv = cipher.getIV();
+            if (iv == null || iv.length != IV_LENGTH) {
+                Log.e(TAG, "IV inesperado al cifrar: " + (iv == null ? "null" : iv.length));
+                return null;
+            }
+            byte[] encrypted = cipher.doFinal(plainText.getBytes(StandardCharsets.UTF_8));
+            byte[] combined = new byte[iv.length + encrypted.length];
+            System.arraycopy(iv, 0, combined, 0, iv.length);
+            System.arraycopy(encrypted, 0, combined, iv.length, encrypted.length);
+            return ENCRYPTED_PREFIX + java.util.Base64.getEncoder().encodeToString(combined);
+        } catch (Exception e) {
+            Log.e(TAG, "Error al cifrar la nota", e);
+            return null;
+        }
+    }
+
+    // Descifra un texto cifrado con encryptText.
+    // Las notas viejas en texto plano no tienen prefijo y se devuelven tal cual.
+    private String decryptText(String storedText) {
+        if (storedText == null) return null;
+        if (!storedText.startsWith(ENCRYPTED_PREFIX)) {
+            return storedText;
+        }
+        try {
+            byte[] combined = java.util.Base64.getDecoder().decode(
+                    storedText.substring(ENCRYPTED_PREFIX.length()));
+            if (combined.length <= IV_LENGTH) return storedText;
+            SecretKey key = getOrCreateEncryptionKey();
+            byte[] iv = Arrays.copyOfRange(combined, 0, IV_LENGTH);
+            byte[] encrypted = Arrays.copyOfRange(combined, IV_LENGTH, combined.length);
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE, key, new GCMParameterSpec(GCM_TAG_LENGTH_BITS, iv));
+            return new String(cipher.doFinal(encrypted), StandardCharsets.UTF_8);
+        } catch (Exception e) {
+            Log.e(TAG, "Error al descifrar la nota", e);
+            return storedText;
+        }
+    }
+
+    private SecretKey getOrCreateEncryptionKey() throws Exception {
+        KeyStore keyStore = KeyStore.getInstance(KEYSTORE_PROVIDER);
+        keyStore.load(null);
+        KeyStore.Entry entry = keyStore.getEntry(KEY_ALIAS, null);
+        if (entry instanceof KeyStore.SecretKeyEntry) {
+            return ((KeyStore.SecretKeyEntry) entry).getSecretKey();
+        }
+        KeyGenerator keyGenerator = KeyGenerator.getInstance(
+                KeyProperties.KEY_ALGORITHM_AES, KEYSTORE_PROVIDER);
+        keyGenerator.init(new KeyGenParameterSpec.Builder(
+                KEY_ALIAS,
+                KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+                .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+                .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+                .setKeySize(256)
+                .build());
+        // KeyGenerator guarda la clave en Android Keystore automáticamente.
+        return keyGenerator.generateKey();
     }
 
     // Método para generar salt
