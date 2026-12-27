@@ -3,6 +3,14 @@
 Todos los cambios notables de este proyecto se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [2.4] - 2026-12-27
+
+### Added
+- Crédito “Desarrollado por Rodrigo Angeloni” en la parte inferior de la pantalla de bienvenida.
+
+### Changed
+- Versión actualizada a `2.4` (`versionCode 6`).
+
 ## [2.3] - 2026-12-27
 
 ### Added
@@ -63,6 +71,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 - Primera release publicada en GitHub (`v2.0`), marcada como pre-release, con el APK `SimplesNotas-v2.0.apk`.
 
+[2.4]: https://github.com/rodrigoangeloni/simples-notas/releases/tag/v2.4
 [2.3]: https://github.com/rodrigoangeloni/simples-notas/releases/tag/v2.3
 [2.2]: https://github.com/rodrigoangeloni/simples-notas/releases/tag/v2.2
 [2.1]: https://github.com/rodrigoangeloni/simples-notas/releases/tag/v2.1
