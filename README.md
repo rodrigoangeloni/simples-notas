@@ -21,6 +21,8 @@ Simples Notas es una app para Android para crear y guardar notas personales dire
 
 ## 📥 Descargar e instalar
 
+🌐 Página web oficial: [rodrigoangeloni.github.io/simples-notas](https://rodrigoangeloni.github.io/simples-notas/)
+
 1. Descargá el último APK desde [Releases](https://github.com/rodrigoangeloni/simples-notas/releases/latest).
 2. En el teléfono, permití instalar apps desde fuentes desconocidas si Android lo pide.
 3. Abrí el APK e instalá.
