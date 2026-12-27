@@ -3,6 +3,16 @@
 Todos los cambios notables de este proyecto se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [2.5] - 2026-12-27
+
+### Added
+- Enlace “Ver nuevas versiones en GitHub” en la pantalla de bienvenida para consultar la última release.
+- Nuevo mensaje de bienvenida con Thony como guardián: “Guarda tus notas, contraseñas y PIN. Thony, tu gato persa, los cuidará por ti.”
+
+### Changed
+- “Iniciar Sesión” ahora aparece arriba de “Registrarse” en la pantalla de bienvenida.
+- Versión actualizada a `2.5` (`versionCode 7`).
+
 ## [2.4] - 2026-12-27
 
 ### Added
@@ -71,6 +81,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 - Primera release publicada en GitHub (`v2.0`), marcada como pre-release, con el APK `SimplesNotas-v2.0.apk`.
 
+[2.5]: https://github.com/rodrigoangeloni/simples-notas/releases/tag/v2.5
 [2.4]: https://github.com/rodrigoangeloni/simples-notas/releases/tag/v2.4
 [2.3]: https://github.com/rodrigoangeloni/simples-notas/releases/tag/v2.3
 [2.2]: https://github.com/rodrigoangeloni/simples-notas/releases/tag/v2.2
