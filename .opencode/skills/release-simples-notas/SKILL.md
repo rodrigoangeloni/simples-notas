@@ -22,7 +22,7 @@ Método estandarizado para sacar una versión nueva de esta app Android. Complem
    - Commitear la funcionalidad/corrección en commit(s) propios antes del bump.
 2. **Elegir versión**
    - Fuente de verdad: `versionCode` y `versionName` en `app/build.gradle`.
-   - SemVer: nueva funcionalidad/mejora de seguridad compatible → MINOR; corrección → PATCH; cambio incompatible → MAJOR. En este repo el historial usa `v2.0`, `v2.1`, `v2.2`, `v2.3` con `versionCode` correlativo (2, 3, 4, 5). Si hay duda, preguntar antes de publicar.
+   - SemVer: nueva funcionalidad/mejora de seguridad compatible → MINOR; corrección → PATCH; cambio incompatible → MAJOR. En este repo el historial usa `vX.Y` con `versionCode` correlativo (por ejemplo v2.5 = 7, v2.6 = 8). Si hay duda, preguntar antes de publicar.
    - Bump en commit dedicado: `chore: bump version to X.Y (versionCode N)`.
 3. **Compilar y verificar el release**
    - Necesita Android SDK vía `ANDROID_HOME` y un JDK compatible con Gradle 8.13 (por ejemplo JDK 21; el JDK del sistema puede no servir). Configurar las variables en la shell, sin escribir rutas absolutas en archivos del repo.
@@ -49,10 +49,11 @@ Método estandarizado para sacar una versión nueva de esta app Android. Complem
 6. **Crear el GitHub Release**
    - `gh release create vX.Y app/build/outputs/apk/release/SimplesNotas-vX.Y.apk --verify-tag --latest --title "SimplesNotas vX.Y - <Título>" --notes-file docs/releases/vX.Y-notes.md`
    - Usar `--prerelease` en lugar de `--latest` si corresponde.
-7. **Verificar publicación**
+7. **Verificar publicación y página web**
    - `gh release view vX.Y --json tagName,name,isDraft,isPrerelease,url,assets` → no draft, `isPrerelease` correcto, asset adjunto.
    - Descargar el asset publicado a una carpeta temporal (`gh release download`) y comparar su SHA-256 con el local; deben coincidir.
    - Confirmar `gh release list --limit 5`.
+   - La página web (`site/index.html`, GitHub Pages) toma la última release dinámicamente desde la API de GitHub: **no hardcodear versiones en el HTML**. Después de publicar, verificar que `https://rodrigoangeloni.github.io/simples-notas/` muestre `vX.Y` y que el botón de descarga apunte a `SimplesNotas-vX.Y.apk`; si hubo cambios en `site/`, esperar el deploy de Pages y si hace falta ejecutar el workflow manualmente (`gh workflow run pages.yml`).
 
 ## Checklist mínimo
 
@@ -62,3 +63,4 @@ Método estandarizado para sacar una versión nueva de esta app Android. Complem
 - [ ] CHANGELOG, `docs/releases/vX.Y.md`, `vX.Y-notes.md` y docs afectadas actualizados sin datos sensibles ni rutas absolutas.
 - [ ] Commit de docs, push de `main`, tag anotado `vX.Y` publicado.
 - [ ] GitHub Release creado con `--verify-tag`, asset adjunto y hash del asset descargado verificado.
+- [ ] Página web verificada mostrando la versión nueva y descargando el APK nuevo.
