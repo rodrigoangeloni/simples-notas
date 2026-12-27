@@ -1,6 +1,16 @@
 # 📝 Simples Notas
 
-> Una aplicación móvil minimalista y enfocada en la privacidad para crear, guardar y gestionar notas de texto plano de forma rápida y sencilla. 
+> Tus notas, simples y privadas. Sin internet, sin anuncios y sin complicaciones.
+
+Simples Notas es una app para Android para crear y guardar notas personales directamente en tu teléfono. No necesitás crear cuentas online ni conectarte a internet: lo que escribís queda solo en tu dispositivo.
+
+## ✨ Lo más importante
+
+- 🔒 **Privadas**: las notas se guardan cifradas en el teléfono. Si alguien se lleva el teléfono bloqueado, no puede leer la base de datos.
+- 📴 **Funciona sin internet**: no hay servidores, cuentas online, publicidad ni rastreadores.
+- 👤 **Protegidas con contraseña**: cada usuario entra con su contraseña; también podés activar huella o reconocimiento facial.
+- ⏱️ **Se bloquea sola**: si dejás la app en segundo plano, la sesión se cierra a los 5 minutos.
+- 🐱 **Simple**: crear, editar y borrar notas con título y contenido, sin distracciones.
 
 ## 📱 Capturas de Pantalla
 
@@ -9,35 +19,55 @@
   <img src="screenshot/2-crear-notas.png" alt="Crear notas" width="300"/>
 </p>
 
-## ✨ Características
+## 📥 Descargar e instalar
 
-- 🎨 **Minimalismo**: Interfaz limpia y libre de distracciones
-- 📴 **Offline-First**: Toda la funcionalidad es local, sin dependencias de internet
-- 🔒 **Privacidad**: Datos almacenados de forma segura en el dispositivo
-- 👤 **Gestión de Usuarios**: Registro e inicio de sesión local con contraseñas hasheadas
-- 🔐 **Autenticación Biométrica**: Soporte para inicio de sesión mediante huella dactilar o reconocimiento facial
-- 📋 **Gestión de Notas**: Crear, editar, eliminar y listar notas con título y contenido
-- 🐱 **Icono Personalizado**: Diseño único con iconografía de gato
+1. Descargá el último APK desde [Releases](https://github.com/rodrigoangeloni/simples-notas/releases/latest).
+2. En el teléfono, permití instalar apps desde fuentes desconocidas si Android lo pide.
+3. Abrí el APK e instalá.
 
-## 🏗️ Arquitectura
+- Requiere Android 9 o superior.
+- Si ya tenés instalada la v2.2 o superior, la actualización conserva tus usuarios y notas.
+
+## 📖 Cómo se usa
+
+1. 🎬 **Primera vez**: pantalla de bienvenida con el icono del gato
+2. 📝 **Registro**: creá una cuenta con usuario único y contraseña (mín. 6 caracteres)
+3. 🔐 **Autenticación opcional**: activá el inicio de sesión biométrico para mayor rapidez y seguridad
+4. ➕ **Crear notas**: usá el botón flotante (+) para añadir nuevas notas
+5. ✏️ **Editar**: tocá cualquier nota para editarla o modificarla
+6. 🗑️ **Eliminar**: usá el botón "Eliminar" en modo edición (con confirmación de seguridad)
+7. 🚪 **Cierre de sesión**: protegé tus notas al salir de la aplicación
+
+## 🔒 Seguridad y privacidad
+
+- 🔐 **Cifrado de notas**: el título y el contenido se guardan cifrados con AES-256 y una clave propia del teléfono (Android Keystore). La app los muestra legibles solo a vos.
+- 📝 **Notas anteriores**: si tenés notas de versiones viejas, se siguen viendo igual; al editarlas y guardarlas quedan cifradas.
+- 🔑 **Cifrado de contraseñas**: SHA-256 con sal aleatoria única por usuario, nunca en texto legible.
+- 📴 **Sin conexión**: la app no pide permiso de internet; no envía datos a ningún lado.
+- 🚫 **Sin tracking**: cero analíticas, publicidad o rastreadores de terceros.
+- ⚠️ **Importante**: si desinstalás la app o cambiás de teléfono, las notas cifradas no se pueden recuperar porque la clave vive en el teléfono.
+
+## 🛠️ Para desarrolladores
+
+### Arquitectura
 
 La aplicación sigue el patrón **MVVM (Model-View-ViewModel)**, garantizando una clara separación de responsabilidades y alta mantenibilidad.
 
-### 📐 Componentes Principales
+#### Componentes Principales
 
 - **🎯 Patrón de Diseño**: MVVM (Model-View-ViewModel)
 - **💾 Base de Datos**: SQLite local con `DatabaseHelper`
-- **📦 Repositorios**: 
+- **📦 Repositorios**:
   - `UserRepository` - Gestión de usuarios y autenticación
   - `NotesRepository` - CRUD de notas
   - Operaciones ejecutadas en hilos secundarios (background threads)
-- **🔄 ViewModels**: 
+- **🔄 ViewModels**:
   - `UserViewModel` - Lógica de usuario y sesión
   - `NotesViewModel` - Lógica de notas
   - Datos expuestos mediante `LiveData`
-- **🔐 Seguridad**: 
-  - Contraseñas hasheadas con SHA-256
-  - Sal aleatoria por usuario
+- **🔐 Seguridad**:
+  - Contraseñas hasheadas con SHA-256 y sal aleatoria por usuario
+  - Notas cifradas con AES/GCM y clave en Android Keystore
   - Autenticación biométrica opcional
 - **📱 Actividades (View)**:
   - `MainActivity` - Punto de entrada y routing inicial
@@ -47,33 +77,25 @@ La aplicación sigue el patrón **MVVM (Model-View-ViewModel)**, garantizando un
   - `NotesListActivity` - Lista principal de notas
   - `NoteEditActivity` - Edición y eliminación de notas
 
-## 🛠️ Tecnologías
+### Tecnologías
 
 - ☕ **Lenguaje**: Java
 - 🤖 **Framework**: Android SDK (minSdk 28)
 - 🏛️ **Arquitectura**: Android Architecture Components (ViewModel, LiveData)
 - 💾 **Base de Datos**: SQLite
 - 🎨 **UI**: Material Design Components, RecyclerView
-- 🔐 **Seguridad**: AndroidX Biometric Library
+- 🔐 **Seguridad**: AndroidX Biometric Library, Android Keystore
 
-## 🚀 Instalación y Configuración
+### Compilar el proyecto
 
-1. 📥 Clona o descarga el proyecto
-2. 🔧 Abre en Android Studio
-3. 🔄 Sincroniza el proyecto con Gradle
-4. ▶️ Ejecuta en un emulador o dispositivo Android (API 28+)
+1. 📥 Cloná o descargá el proyecto
+2. 🔧 Abrí en Android Studio
+3. 🔄 Sincronizá el proyecto con Gradle
+4. ▶️ Ejecutá en un emulador o dispositivo Android (API 28+)
 
-## 📱 Uso
+También se puede compilar desde consola con `gradlew assembleRelease` (requiere Android SDK y un JDK compatible con Gradle 8.13).
 
-1. 🎬 **Primera vez**: Pantalla de bienvenida con el icono del gato
-2. 📝 **Registro**: Crea una cuenta con usuario único y contraseña (mín. 6 caracteres)
-3. 🔐 **Autenticación opcional**: Activa el inicio de sesión biométrico para mayor rapidez y seguridad
-4. ➕ **Crear notas**: Usa el botón flotante (+) para añadir nuevas notas
-5. ✏️ **Editar**: Toca cualquier nota para editarla o modificarla
-6. 🗑️ **Eliminar**: Usa el botón "Eliminar" en modo edición (con confirmación de seguridad)
-7. 🚪 **Cierre de sesión**: Protege tus notas al salir de la aplicación
-
-## 📂 Estructura del Proyecto
+### Estructura del Proyecto
 
 ```
 app/
@@ -99,15 +121,6 @@ app/
 │       ├── 📐 layout/
 │       └── ...
 ```
-
-## 🔒 Seguridad y Privacidad
-
-- 🔐 **Cifrado de contraseñas**: SHA-256 con sal aleatoria única por usuario
-- 🔒 **Cifrado de notas**: Título y contenido cifrados con AES/GCM (256 bits) y clave guardada en Android Keystore
-- 👤 **Datos locales**: Toda la información permanece en el dispositivo
-- 🔑 **Autenticación biométrica**: Opcional, utilizando AndroidX Biometric API
-- 📴 **Sin conexión**: No se requiere internet ni servidores externos
-- 🚫 **Sin tracking**: Cero analíticas, publicidad o rastreadores de terceros
 
 ## 🎯 Futuras Mejoras
 
