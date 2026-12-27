@@ -3,6 +3,21 @@
 Todos los cambios notables de este proyecto se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [2.3] - 2026-12-27
+
+### Added
+- Cifrado de notas (título y contenido) con AES/GCM de 256 bits y clave guardada en Android Keystore.
+- Prueba instrumentada `NotesEncryptionInstrumentedTest` para verificar el cifrado en un dispositivo real.
+
+### Changed
+- Versión actualizada a `2.3` (`versionCode 5`).
+- Documentación de seguridad actualizada para reflejar el cifrado de notas.
+
+### Security
+- Las notas nuevas se guardan cifradas en `SimplesNotas.db` y en los respaldos, no en texto plano.
+- Si el cifrado falla, la nota no se guarda (sin fallback silencioso a texto plano).
+- Las notas existentes en texto plano se siguen leyendo sin migración manual.
+
 ## [2.2] - 2026-12-19
 
 ### Added
@@ -48,6 +63,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 - Primera release publicada en GitHub (`v2.0`), marcada como pre-release, con el APK `SimplesNotas-v2.0.apk`.
 
+[2.3]: https://github.com/rodrigoangeloni/simples-notas/releases/tag/v2.3
 [2.2]: https://github.com/rodrigoangeloni/simples-notas/releases/tag/v2.2
 [2.1]: https://github.com/rodrigoangeloni/simples-notas/releases/tag/v2.1
 [2.0]: https://github.com/rodrigoangeloni/simples-notas/releases/tag/v2.0

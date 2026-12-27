@@ -11,7 +11,7 @@ Use the Gradle wrapper from repo root (`./gradlew`; on Windows `gradlew.bat`):
 - Unit tests: `./gradlew testDebugUnitTest`
 - Instrumented tests (needs device/emulator): `./gradlew connectedDebugAndroidTest`
 
-No `local.properties` is committed; Gradle needs the Android SDK via `ANDROID_HOME`/Android Studio. There is no CI, lint/format config, or real test suite — `app/src/test` and `app/src/androidTest` only contain generated example tests. Version catalog is `gradle/libs.versions.toml`.
+No `local.properties` is committed; Gradle needs the Android SDK via `ANDROID_HOME`/Android Studio. There is no CI or lint/format config. Unit tests live in `app/src/test`; instrumented tests in `app/src/androidTest` include `NotesEncryptionInstrumentedTest` (requires a device/emulator). Version catalog is `gradle/libs.versions.toml`.
 
 ## Architecture and gotchas
 - MVVM without frameworks: Activities → `*ViewModel` (`AndroidViewModel` + `MutableLiveData`) → `NotesRepository`/`UserRepository` → `DatabaseHelper`.
@@ -20,5 +20,6 @@ No `local.properties` is committed; Gradle needs the Android SDK via `ANDROID_HO
 - User isolation: `Notas.id_usuario` references the logged-in user; `NotesListActivity`/`NoteEditActivity` read the current user ID from prefs.
 - Session data lives in SharedPreferences `SimplesNotasPrefs`; keys and timeout logic live in `SessionManager`. The session expires after 5 minutes in background (`SimplesNotasApp` records background time; `BaseActivity` redirects to `WelcomeActivity` on timeout) and is cleared on a fresh launcher start (`MainActivity`). All UI activities except `MainActivity` must extend `BaseActivity` to enforce the timeout. `SessionManager.clearSession` removes only session keys and preserves biometric prefs (`biometric_enabled`, `biometric_user_id`).
 - Passwords are stored as salted SHA-256 (Base64) in `Usuarios` (`contrasena`, `salt`). Changing the hash format requires handling existing accounts.
+- Notes (`Notas.titulo`, `Notas.contenido`) are encrypted at rest as `enc:v1:` + Base64(IV + ciphertext + tag) using AES-256/GCM with a non-exportable key in Android Keystore (alias `simples_notas_notes_key`). Legacy plaintext rows without the prefix are read as-is. If encryption fails, `insertNota`/`updateNota` return `false` instead of storing plaintext.
 - `NoteEditActivity` expects intent extra `"note_id"` (`-1` means create a new note).
 - All user-facing text is Spanish and mostly hardcoded in layouts/Java (`strings.xml` only has `app_name`). Keep new UI copy in Spanish.

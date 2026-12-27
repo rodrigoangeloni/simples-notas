@@ -103,6 +103,7 @@ app/
 ## 🔒 Seguridad y Privacidad
 
 - 🔐 **Cifrado de contraseñas**: SHA-256 con sal aleatoria única por usuario
+- 🔒 **Cifrado de notas**: Título y contenido cifrados con AES/GCM (256 bits) y clave guardada en Android Keystore
 - 👤 **Datos locales**: Toda la información permanece en el dispositivo
 - 🔑 **Autenticación biométrica**: Opcional, utilizando AndroidX Biometric API
 - 📴 **Sin conexión**: No se requiere internet ni servidores externos
