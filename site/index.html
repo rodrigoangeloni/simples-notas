@@ -369,15 +369,13 @@
       animation: spin 36s linear infinite;
     }
 
-    .seal__mark {
+    .seal__cat {
       position: absolute;
       inset: 0;
-      display: grid;
-      place-items: center;
-      font-family: "Instrument Serif", Georgia, serif;
-      font-style: italic;
-      font-size: 1.65rem;
-      color: var(--ink);
+      margin: auto;
+      width: 44%;
+      height: auto;
+      filter: drop-shadow(0 3px 4px rgba(46, 29, 10, 0.12));
     }
 
     @keyframes spin { to { transform: rotate(360deg); } }
@@ -810,8 +808,8 @@
         <figure class="shot shot--front">
           <img src="screenshot/1-menu-inicio.png" alt="Pantalla de inicio de Simples Notas" width="1440" height="3120">
         </figure>
-        <div class="seal" aria-hidden="true">
-          <svg viewBox="0 0 120 120">
+        <div class="seal">
+          <svg viewBox="0 0 120 120" aria-hidden="true">
             <defs>
               <path id="seal-path" d="M60,60 m-44,0 a44,44 0 1,1 88,0 a44,44 0 1,1 -88,0"></path>
             </defs>
@@ -820,7 +818,7 @@
               <textPath href="#seal-path">PRIVADO POR DISEÑO · SIN INTERNET · </textPath>
             </text>
           </svg>
-          <span class="seal__mark">sn.</span>
+          <img class="seal__cat" src="thony.png" alt="Thony, la mascota de Simples Notas" width="128" height="128">
         </div>
       </div>
     </section>
@@ -976,7 +974,7 @@
 
   <footer>
     <div class="shell footer__inner">
-      <span>Simples Notas · Hecho para la privacidad y la simplicidad</span>
+      <span>Simples Notas · Thony cuida tus notas</span>
       <div class="footer__links">
         <a href="https://github.com/rodrigoangeloni/simples-notas" rel="noopener">GitHub</a>
         <a href="https://github.com/rodrigoangeloni/simples-notas/releases" rel="noopener">Releases</a>
