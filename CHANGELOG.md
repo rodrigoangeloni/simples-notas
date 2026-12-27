@@ -3,6 +3,12 @@
 Todos los cambios notables de este proyecto se documentan en este archivo.
 El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
+## [2.6] - 2026-12-27
+
+### Changed
+- Mensaje de bienvenida refinado: “Guardá tus notas, contraseñas, PIN o cualquier texto importante con cifrado de máxima seguridad. Thony, el gato persa, los cuidará por ti.”
+- Versión actualizada a `2.6` (`versionCode 8`).
+
 ## [2.5] - 2026-12-27
 
 ### Added
@@ -81,6 +87,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/).
 
 - Primera release publicada en GitHub (`v2.0`), marcada como pre-release, con el APK `SimplesNotas-v2.0.apk`.
 
+[2.6]: https://github.com/rodrigoangeloni/simples-notas/releases/tag/v2.6
 [2.5]: https://github.com/rodrigoangeloni/simples-notas/releases/tag/v2.5
 [2.4]: https://github.com/rodrigoangeloni/simples-notas/releases/tag/v2.4
 [2.3]: https://github.com/rodrigoangeloni/simples-notas/releases/tag/v2.3
