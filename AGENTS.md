@@ -23,3 +23,12 @@ No `local.properties` is committed; Gradle needs the Android SDK via `ANDROID_HO
 - Notes (`Notas.titulo`, `Notas.contenido`) are encrypted at rest as `enc:v1:` + Base64(IV + ciphertext + tag) using AES-256/GCM with a non-exportable key in Android Keystore (alias `simples_notas_notes_key`). Legacy plaintext rows without the prefix are read as-is. If encryption fails, `insertNota`/`updateNota` return `false` instead of storing plaintext.
 - `NoteEditActivity` expects intent extra `"note_id"` (`-1` means create a new note).
 - All user-facing text is Spanish and mostly hardcoded in layouts/Java (`strings.xml` only has `app_name`). Keep new UI copy in Spanish.
+
+## Release workflow
+
+Every new version/release must follow the project skill `release-simples-notas` (`.opencode/skills/release-simples-notas/SKILL.md`). Mandatory points:
+- Bump `versionCode`/`versionName` in `app/build.gradle` in its own commit (`chore: bump version to X.Y (versionCode N)`).
+- Update `CHANGELOG.md`, `docs/releases/vX.Y.md`, `docs/releases/vX.Y-notes.md`, and affected docs; build and test the release (`clean assembleRelease testDebugUnitTest`), verify signature/version/hash, and rename the asset `SimplesNotas-vX.Y.apk`.
+- Commit, push `main`, push annotated tag `vX.Y`, create the GitHub Release with `--verify-tag`, and verify the downloaded asset hash.
+- The repo is public and the app is shared with third parties: never put sensitive data or absolute local paths in docs, commits, release notes, or descriptions (no local usernames, keystore paths, passwords, tokens). Never commit `keystore.properties`, keystores, or secrets. The signing certificate SHA-256 fingerprint and APK SHA-256 are public and belong in release notes.
+- No project-specific MCP servers are required for this repo; use the shell, git, `gh`, and `adb` directly.
