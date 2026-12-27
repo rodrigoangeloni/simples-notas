@@ -25,7 +25,7 @@
             android:id="@+id/slogan"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="Guarda tus notas, contraseñas y PIN. Thony, tu gato persa, los cuidará por ti."
+            android:text="Guardá tus notas, contraseñas, PIN o cualquier texto importante con cifrado de máxima seguridad.\n\nThony, el gato persa, los cuidará por ti."
             android:textSize="18sp"
             android:textColor="@android:color/black"
             android:gravity="center"
